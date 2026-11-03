@@ -51,7 +51,8 @@ from: ubuntu:jammy-20260930
         libxss1 \
         libxt6 \
         mesa-utils \
-        libglib2.0-dev
+        libglib2.0-dev \
+        libreadline
     cd /opt
     mkdir schrodinger
     tar -xf schrodinger_suites.tar
