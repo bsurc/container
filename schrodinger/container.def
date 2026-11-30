@@ -52,7 +52,8 @@ from: ubuntu:jammy-20260930
         libxt6 \
         mesa-utils \
         libglib2.0-dev \
-        libreadline-dev
+        libreadline-dev \
+        libmunge-dev
     cd /opt
     mkdir schrodinger
     tar -xf schrodinger_suites.tar
@@ -63,6 +64,8 @@ from: ubuntu:jammy-20260930
     cd /usr/lib/x86_64-linux-gnu/
     ln -s libreadline.so.8.1 libreadline.so.6
     ln -s libhistory.so.8.1 libhistory.so.6
+    echo "slurm:x:450:450:Slurm:/:/sbin/nologin" >> /etc/passwd
+    echo "slurm:x:450:" >> /etc/group
 
 %labels
     author Jenny Fothergill <jennyfothergill@boisestate.edu>
