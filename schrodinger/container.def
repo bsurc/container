@@ -53,7 +53,8 @@ from: ubuntu:jammy-20260930
         mesa-utils \
         libglib2.0-dev \
         libreadline-dev \
-        libmunge-dev
+        libmunge-dev \
+        coreutils
     cd /opt
     mkdir schrodinger
     tar -xf schrodinger_suites.tar
