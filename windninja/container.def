@@ -189,6 +189,9 @@ from: ubuntu:jammy-20261114.1
     make -j12
     make install
 
+    # strip ABI tag so Qt6 will work on CentOS7
+    strip --remove-section=.note.ABI-tag /lib/x86_64-linux-gnu/libQt6Core.so.6
+
 %labels
     author Jenny Fothergill <jennyfothergill@boisestate.edu>
     github.com/bsurc/container git rev={{GIT_REV}}
