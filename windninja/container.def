@@ -4,6 +4,8 @@ from: ubuntu:jammy-20261114.1
 %environment
     export LC_ALL=C.UTF-8
     export TZ=America/Boise
+    export PATH=/opt/openfoam11/bin:/opt/openfoam11/wmake:/opt/openfoamsite/11/platforms/linux64GccDPInt32Opt/bin:/opt/openfoamsite/11/platforms/linux64GccDPInt32Opt/bin:/opt/openfoam11/platforms/linux64GccDPInt32Opt/bin:$PATH
+    export LD_LIBRARY_PATH=/opt/openfoamsite/11/platforms/linux64GccDPInt32Opt/lib:/opt/openfoamsite/11/platforms/linux64GccDPInt32Opt/lib:/opt/openfoam11/platforms/linux64GccDPInt32Opt/lib:/opt/openfoam11/thirdparty/platforms/linux64GccDPInt32/lib:/opt/openfoam11/platforms/linux64GccDPInt32Opt/lib/dummy:/usr/local/lib:$LD_LIBRARY_PATH
 
 %post
     export DEBIAN_FRONTEND=noninteractive
@@ -23,8 +25,7 @@ from: ubuntu:jammy-20261114.1
         libboost-program-options-dev \
         libboost-date-time-dev \
         libboost-test-dev \
-        python3-pip
-    apt install -y \
+        python3-pip \
         libshp-dev \
         libgl1-mesa-dev \
         qt6-base-dev \
@@ -32,7 +33,9 @@ from: ubuntu:jammy-20261114.1
         qt6-webengine-dev-tools \
         libqt6webenginecore6-bin \
         libgdal-dev \
-        libhwloc-dev
+        libhwloc-dev \
+        gcc-multilib \
+        g++-multilib
 
     sh -c "wget -O - https://dl.openfoam.org/gpg.key > /etc/apt/trusted.gpg.d/openfoam.asc"
     add-apt-repository -y http://dl.openfoam.org/ubuntu
@@ -64,7 +67,7 @@ from: ubuntu:jammy-20261114.1
     export WM_PROJECT_INST_DIR=/opt
     export WM_PROJECT_DIR=/opt/openfoam11
     export WM_THIRD_PARTY_DIR=/opt/openfoam11/thirdparty
-    export WM_ARCH=linux
+    export WM_ARCH=linux64
     export WM_COMPILER_LIB_ARCH=64
     export WM_CC=gcc
     export WM_CXX=g++
@@ -94,7 +97,7 @@ from: ubuntu:jammy-20261114.1
     export FOAM_USER_LIBBIN=/opt/openfoamsite/11/platforms/linux64GccDPInt32Opt/lib
     export FOAM_RUN=/opt/openfoamsite/11/run
     export PATH=/opt/openfoam11/bin:/opt/openfoam11/wmake:/opt/openfoamsite/11/platforms/linux64GccDPInt32Opt/bin:/opt/openfoamsite/11/platforms/linux64GccDPInt32Opt/bin:/opt/openfoam11/platforms/linux64GccDPInt32Opt/bin:$PATH
-    export LD_LIBRARY_PATH=/opt/openfoamsite/11/platforms/linux64GccDPInt32Opt/lib:/opt/openfoamsite/11/platforms/linux64GccDPInt32Opt/lib:/opt/openfoam11/platforms/linux64GccDPInt32Opt/lib:/opt/openfoam11/thirdparty/platforms/linux64GccDPInt32/lib:/opt/openfoam11/platforms/linux64GccDPInt32Opt/lib/dummy:$PATH
+    export LD_LIBRARY_PATH=/opt/openfoamsite/11/platforms/linux64GccDPInt32Opt/lib:/opt/openfoamsite/11/platforms/linux64GccDPInt32Opt/lib:/opt/openfoam11/platforms/linux64GccDPInt32Opt/lib:/opt/openfoam11/thirdparty/platforms/linux64GccDPInt32/lib:/opt/openfoam11/platforms/linux64GccDPInt32Opt/lib/dummy:$LD_LIBRARY_PATH
     alias wmSet=". $WM_PROJECT_DIR/etc/bashrc"
     alias wm64="wmSet WM_ARCH_OPTION=64"
     alias wm32="wmSet WM_ARCH_OPTION=32"
@@ -105,7 +108,6 @@ from: ubuntu:jammy-20261114.1
     alias wmSchedOn="export WM_SCHEDULER=$WM_PROJECT_DIR/wmake/wmakeScheduler"
     alias wmSchedOff="unset WM_SCHEDULER"
     alias foam="cd $WM_PROJECT_DIR"
-    #alias foamSite="cd $WM_PROJECT_INST_DIR/site"
     alias src="cd $FOAM_SRC"
     alias lib="cd $FOAM_LIBBIN"
     alias app="cd $FOAM_APP"
@@ -114,34 +116,32 @@ from: ubuntu:jammy-20261114.1
     alias util="cd $FOAM_UTILITIES"
     alias tut="cd $FOAM_TUTORIALS"
 
-    # Fix so wmake can find deps
-    ln -s /opt/openfoam11/wmake/platforms/linux64Gcc /opt/openfoam11/wmake/platforms/linuxGcc
-
-    cd /opt/windninja-4.0.0/src/ninjafoam/11
-
+    mkdir -p $FOAM_RUN/../applications
+    cp -r /opt/windninja-4.0.0/src/ninjafoam/11/* $FOAM_RUN/../applications
+    cd $FOAM_RUN/../applications
     wmake libso
     cd utility/applyInit
     wmake
-#    # copy custom libraries and binaries from $FOAM_USER_LIBBIN and $FOAM_USER_APPBIN to $FOAM_LIBBIN and $FOAM_APPBIN.
-#    # required for OpenFOAM to work with Singularity, because Singularity drops the home directory where these files are normally located.
-#    cp $FOAM_RUN/../platforms/linux64GccDPInt32Opt/lib/libWindNinja.so /opt/openfoam8/platforms/linux64GccDPInt32Opt/lib/ && \
-#    cp $FOAM_RUN/../platforms/linux64GccDPInt32Opt/bin/applyInit /opt/openfoam8/platforms/linux64GccDPInt32Opt/bin/ && \
-#    chmod 644 /opt/openfoam8/platforms/linux64GccDPInt32Opt/lib/libWindNinja.so && \
-#    chmod 755 /opt/openfoam8/platforms/linux64GccDPInt32Opt/bin/applyInit
-#
-#    mkdir build
-#    cd build
-#    cmake \
-#        -D SUPRESS_WARNINGS=ON \
-#        -D NINJAFOAM=ON \
-#        -D BUILD_FETCH_DEM=ON \
-#        -D BUILD_SLOPE_ASPECT_GRID=ON \
-#        -D BUILD_FLOW_SEPARATION_GRID=ON \
-#        -D NINJA_GUI=OFF \
-#        ..
+    # copy custom libraries and binaries from $FOAM_USER_LIBBIN and $FOAM_USER_APPBIN to $FOAM_LIBBIN and $FOAM_APPBIN.
+    # required for OpenFOAM to work with Singularity, because Singularity drops the home directory where these files are normally located.
+    cp $FOAM_RUN/../platforms/linux64GccDPInt32Opt/lib/libWindNinja.so /opt/openfoam11/platforms/linux64GccDPInt32Opt/lib/
+    cp $FOAM_RUN/../platforms/linux64GccDPInt32Opt/bin/applyInit /opt/openfoam11/platforms/linux64GccDPInt32Opt/bin/
+    chmod 644 /opt/openfoam11/platforms/linux64GccDPInt32Opt/lib/libWindNinja.so
+    chmod 755 /opt/openfoam11/platforms/linux64GccDPInt32Opt/bin/applyInit
 
-#    make -j12
-#    make install
+    mkdir -p /opt/windninja-4.0.0/build
+    cd /opt/windninja-4.0.0/build
+    cmake \
+        -D SUPRESS_WARNINGS=ON \
+        -D NINJAFOAM=ON \
+        -D BUILD_FETCH_DEM=ON \
+        -D BUILD_SLOPE_ASPECT_GRID=ON \
+        -D BUILD_FLOW_SEPARATION_GRID=ON \
+        -D NINJA_GUI=ON \
+        ..
+
+    make -j12
+    make install
 
 %labels
     author Jenny Fothergill <jennyfothergill@boisestate.edu>
